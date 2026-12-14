@@ -1,5 +1,6 @@
 """Smoke tests for the AI Home Digital Twin modules."""
 
+import datetime as dt
 import sys
 from pathlib import Path
 
@@ -56,8 +57,11 @@ def test_natural_language_queries():
     fid = assets.add_asset("Sump Pump", category="system", trade="plumbing")
     assets.add_document("receipt", "Sump pump install", asset_id=fid,
                         vendor="ABC Plumbing", amount=450.0, doc_date="2024-03-10")
+    # TwinQuery checks expiry against the real today, so use a relative
+    # date: a fixed expiry makes this test start failing once it passes.
+    soon = (dt.date.today() + dt.timedelta(days=30)).isoformat()
     assets.add_document("warranty", "Sump pump warranty", asset_id=fid,
-                        expires_at="2026-12-01")
+                        expires_at=soon)
 
     r = q.run("warranties expiring soon")
     assert r["plan"]["entity"] == "warranty" and len(r["results"]) == 1, r
